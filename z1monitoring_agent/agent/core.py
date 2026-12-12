@@ -20,7 +20,7 @@ client = anthropic.Anthropic()
 # Configurações
 MAX_ITERATIONS = 7  # Evita loops infinitos e gasto desnecessário de tokens
 MODEL_FAST = "claude-haiku-4-5-20251001"
-MODEL_DEEP = "claude-sonnet-4-6"
+MODEL_DEEP = "claude-sonnet-5-5"
 
 
 class Agent:
@@ -157,12 +157,18 @@ class Agent:
             log.info(f"🤖 Agent iteração {iteration + 1}/{MAX_ITERATIONS}")
 
             # Chama o LLM
+            extra = {}
+            if self.model == MODEL_DEEP:
+                # Sonnet 5.5 vem com raciocínio ligado; desligado (como o 4.6
+                # rodava) é `between_tools` — `disabled` dá 400.
+                extra["thinking"] = {"type": "between_tools"}
             response = client.messages.create(
                 model=self.model,
                 max_tokens=2048,
                 system=self._build_system_prompt(),
                 tools=self._get_tools_schema(),
                 messages=self.messages,
+                **extra,
             )
 
             # Acumula tokens
