@@ -177,7 +177,11 @@ def _collect_iox_events(farm_id: int, start: datetime, end: datetime):
         with Session() as session:
             rows = session.execute(
                 text(
-                    "SELECT created_at, readings FROM events_iox "
+                    # Sem coluna readings desde 14/12/2026: deriva do
+                    # evento cru + iomap atual (função do banco).
+                    "SELECT created_at, iox_readings(rawdata::jsonb, "
+                    "(SELECT p.params::jsonb->'iomap' FROM plates p "
+                    "WHERE p.serial = :serial)) AS readings FROM events_iox "
                     "WHERE serial_plate = :serial "
                     "AND created_at >= :start AND created_at < :end "
                     "ORDER BY created_at"
