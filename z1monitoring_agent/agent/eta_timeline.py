@@ -451,7 +451,7 @@ def _collect_peripheral_events(farm_id: int, start: datetime, end: datetime):
         with Session() as session:
             rows = session.execute(
                 text(
-                    "SELECT created_at, readings FROM events_phi "
+                    "SELECT created_at, readings FROM vw_events_phi "
                     "WHERE serial_plate = :s "
                     "AND created_at >= :start AND created_at < :end "
                     "ORDER BY created_at"
@@ -498,7 +498,7 @@ def _collect_peripheral_events(farm_id: int, start: datetime, end: datetime):
         with Session() as session:
             rows = session.execute(
                 text(
-                    "SELECT created_at, readings FROM events_orp "
+                    "SELECT created_at, readings FROM vw_events_orp "
                     "WHERE serial_plate = :s "
                     "AND created_at >= :start AND created_at < :end "
                     "ORDER BY created_at"
