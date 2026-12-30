@@ -2107,7 +2107,7 @@ def analise_consumo_detalhada(granja: str, dias: int = 10, data_inicio: str = No
                             - MIN((readings->>'Consumo Cloro Acumulado')::numeric),
                             0
                         ), 1) AS cloro_kg
-                    FROM events_ccd
+                    FROM vw_events_ccd
                     WHERE farm_id = :farm_id
                       AND created_at >= :limite
                     GROUP BY DATE(created_at)
@@ -2132,7 +2132,7 @@ def analise_consumo_detalhada(granja: str, dias: int = 10, data_inicio: str = No
                             - MIN((readings->>'chlorine_consumed_acc')::numeric),
                             0
                         ), 1) AS cloro_kg
-                    FROM events_z1
+                    FROM vw_events_z1
                     WHERE farm_id = :farm_id
                       AND created_at >= :limite
                     GROUP BY DATE(created_at)
@@ -4630,7 +4630,7 @@ def validar_flx_vs_ccd(granja: str, dias: int = 14, data_inicio: str = None) -> 
                             (readings->>'PH')::numeric AS ph,
                             (readings->>'ORP')::numeric AS orp,
                             ROW_NUMBER() OVER (PARTITION BY DATE(created_at) ORDER BY created_at DESC) AS rn
-                        FROM events_ccd
+                        FROM vw_events_ccd
                         WHERE farm_id = :farm_id AND created_at >= :limite
                     )
                     SELECT dia, ROUND(acido_24h, 2) AS acido_24h, ROUND(cloro_24h, 2) AS cloro_24h,
@@ -4648,7 +4648,7 @@ def validar_flx_vs_ccd(granja: str, dias: int = 14, data_inicio: str = None) -> 
                 ccd_agua = session.execute(text("""
                     SELECT DATE(created_at) AS dia,
                         ROUND(SUM(COALESCE((readings->>'Fluxo de Água')::numeric, 0))) AS litros
-                    FROM events_ccd
+                    FROM vw_events_ccd
                     WHERE farm_id = :farm_id AND created_at >= :limite
                     GROUP BY DATE(created_at)
                     ORDER BY dia

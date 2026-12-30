@@ -268,7 +268,7 @@ def _collect_ccd_events(farm_id: int, start: datetime, end: datetime):
         with Session() as session:
             rows = session.execute(
                 text(
-                    "SELECT created_at, readings FROM events_ccd "
+                    "SELECT created_at, readings FROM vw_events_ccd "
                     "WHERE serial_plate = :serial "
                     "AND created_at >= :start AND created_at < :end "
                     "ORDER BY created_at"
